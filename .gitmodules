@@ -13,3 +13,7 @@
 [submodule "references/serv"]
 	path = references/serv
 	url = https://github.com/olofk/serv
+[submodule "analogizer-jvs/jvs"]
+	path = analogizer-jvs/jvs
+	url = https://github.com/sduponch/jvs.git
+	branch = bus_state
