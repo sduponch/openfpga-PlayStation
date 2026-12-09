@@ -1,0 +1,9 @@
+1. Put each disc here in its own folder, with its .cue and all its .bin files, for example Assets/playstation/common/Tekken 3 (USA)/Tekken 3 (USA).cue. A European disc with LibCrypt copy protection also needs its .sbi file (https://psxdatacenter.com/sbifiles.html), renamed like the .cue, in the same folder before step 2.
+
+2. Generate the game files with the PlayStation game files plugin (https://github.com/GuardianSoul/openfpga-PlayStation-plugin): in pupdate under Pocket Extras > Plugins, or in Pocket Sync under Plugins. Generate them again whenever you add games, and after updating cores with pupdate, which writes one game file per disc of its own. No pupdate or Pocket Sync? The SD card helper page does the same: https://guardiansoul.github.io/openfpga-PlayStation/
+
+3. In the core, pick the game.
+
+Only when a disc has no game file yet: press Back in the game list and pick the disc's .cue (not a .bin, which loses CD music). It gets its own memory card and no disc swapping.
+
+See the README for details.

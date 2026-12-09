@@ -1,0 +1,387 @@
+{
+  "data": {
+    "magic": "APF_VER_1",
+    "data_slots": [
+      {
+        "name": "Game",
+        "id": 0,
+        "required": true,
+        "parameters": "0x12",
+        "extensions": [
+          "json",
+          "cue",
+          "m3u"
+        ]
+      },
+      {
+        "name": "Memory Card 1",
+        "id": 16,
+        "required": false,
+        "parameters": "0xA4",
+        "nonvolatile": true,
+        "extensions": [
+          "sav"
+        ],
+        "size_maximum": 131072,
+        "address": "0x20000000"
+      },
+      {
+        "name": "Disc (cue)",
+        "id": 100,
+        "required": false,
+        "parameters": "0x08",
+        "deferload": true,
+        "extensions": [
+          "cue",
+          "m3u"
+        ],
+        "size_maximum": "0x4000"
+      },
+      {
+        "name": "BIOS",
+        "id": "0x20",
+        "required": false,
+        "parameters": "0x008",
+        "deferload": false,
+        "filename": "scph5501.bin",
+        "extensions": [
+          "bin"
+        ],
+        "size_exact": 524288,
+        "address": "0x00000000"
+      },
+      {
+        "name": "Disc image",
+        "id": 101,
+        "required": false,
+        "parameters": "0x08",
+        "deferload": true,
+        "extensions": [
+          "bin"
+        ],
+        "size_maximum": "0x40000000"
+      },
+      {
+        "name": "Track table",
+        "id": 102,
+        "required": false,
+        "parameters": "0x08",
+        "deferload": true,
+        "extensions": [
+          "bin",
+          "trk"
+        ],
+        "size_maximum": "0x40000000"
+      },
+      {
+        "name": "Track file",
+        "id": 103,
+        "required": false,
+        "parameters": "0x08",
+        "deferload": true,
+        "extensions": [
+          "bin"
+        ],
+        "size_maximum": "0x40000000"
+      },
+      {
+        "name": "Disc cue",
+        "id": 104,
+        "required": false,
+        "parameters": "0x08",
+        "deferload": true,
+        "extensions": [
+          "bin",
+          "cue"
+        ],
+        "size_maximum": "0x40000000"
+      },
+      {
+        "name": "Disc 2 Disc image",
+        "id": 201,
+        "required": false,
+        "parameters": "0x08",
+        "deferload": true,
+        "extensions": [
+          "bin"
+        ],
+        "size_maximum": "0x40000000"
+      },
+      {
+        "name": "Disc 2 Track table",
+        "id": 202,
+        "required": false,
+        "parameters": "0x08",
+        "deferload": true,
+        "extensions": [
+          "bin",
+          "trk"
+        ],
+        "size_maximum": "0x40000000"
+      },
+      {
+        "name": "Disc 3 Disc image",
+        "id": 301,
+        "required": false,
+        "parameters": "0x08",
+        "deferload": true,
+        "extensions": [
+          "bin"
+        ],
+        "size_maximum": "0x40000000"
+      },
+      {
+        "name": "Disc 3 Track table",
+        "id": 302,
+        "required": false,
+        "parameters": "0x08",
+        "deferload": true,
+        "extensions": [
+          "bin",
+          "trk"
+        ],
+        "size_maximum": "0x40000000"
+      },
+      {
+        "name": "Disc 4 Disc image",
+        "id": 401,
+        "required": false,
+        "parameters": "0x08",
+        "deferload": true,
+        "extensions": [
+          "bin"
+        ],
+        "size_maximum": "0x40000000"
+      },
+      {
+        "name": "Disc 4 Track table",
+        "id": 402,
+        "required": false,
+        "parameters": "0x08",
+        "deferload": true,
+        "extensions": [
+          "bin",
+          "trk"
+        ],
+        "size_maximum": "0x40000000"
+      },
+      {
+        "name": "LibCrypt (sbi)",
+        "id": 99,
+        "required": false,
+        "parameters": "0x08",
+        "deferload": true,
+        "extensions": [
+          "sbi"
+        ],
+        "size_maximum": "0x930"
+      },
+      {
+        "name": "Track sizes",
+        "id": 97,
+        "required": false,
+        "parameters": "0x08",
+        "deferload": true,
+        "extensions": [
+          "tsz"
+        ],
+        "size_maximum": "0x200"
+      },
+      {
+        "name": "BIOS scph7001",
+        "id": "0x21",
+        "required": false,
+        "parameters": "0x008",
+        "deferload": false,
+        "filename": "scph7001.bin",
+        "extensions": [
+          "bin"
+        ],
+        "size_exact": 524288,
+        "address": "0x00000000"
+      },
+      {
+        "name": "BIOS scph1001",
+        "id": "0x22",
+        "required": false,
+        "parameters": "0x008",
+        "deferload": false,
+        "filename": "scph1001.bin",
+        "extensions": [
+          "bin"
+        ],
+        "size_exact": 524288,
+        "address": "0x00000000"
+      },
+      {
+        "name": "BIOS scph7501",
+        "id": "0x23",
+        "required": false,
+        "parameters": "0x008",
+        "deferload": false,
+        "filename": "scph7501.bin",
+        "extensions": [
+          "bin"
+        ],
+        "size_exact": 524288,
+        "address": "0x00000000"
+      },
+      {
+        "name": "BIOS scph9001",
+        "id": "0x24",
+        "required": false,
+        "parameters": "0x008",
+        "deferload": false,
+        "filename": "scph9001.bin",
+        "extensions": [
+          "bin"
+        ],
+        "size_exact": 524288,
+        "address": "0x00000000"
+      },
+      {
+        "name": "BIOS scph101",
+        "id": "0x25",
+        "required": false,
+        "parameters": "0x008",
+        "deferload": false,
+        "filename": "scph101.bin",
+        "extensions": [
+          "bin"
+        ],
+        "size_exact": 524288,
+        "address": "0x00000000"
+      },
+      {
+        "name": "BIOS scph5500",
+        "id": "0x26",
+        "required": false,
+        "parameters": "0x008",
+        "deferload": false,
+        "filename": "scph5500.bin",
+        "extensions": [
+          "bin"
+        ],
+        "size_exact": 524288,
+        "address": "0x00000000"
+      },
+      {
+        "name": "BIOS scph7000",
+        "id": "0x27",
+        "required": false,
+        "parameters": "0x008",
+        "deferload": false,
+        "filename": "scph7000.bin",
+        "extensions": [
+          "bin"
+        ],
+        "size_exact": 524288,
+        "address": "0x00000000"
+      },
+      {
+        "name": "BIOS scph3500",
+        "id": "0x28",
+        "required": false,
+        "parameters": "0x008",
+        "deferload": false,
+        "filename": "scph3500.bin",
+        "extensions": [
+          "bin"
+        ],
+        "size_exact": 524288,
+        "address": "0x00000000"
+      },
+      {
+        "name": "BIOS scph100",
+        "id": "0x29",
+        "required": false,
+        "parameters": "0x008",
+        "deferload": false,
+        "filename": "scph100.bin",
+        "extensions": [
+          "bin"
+        ],
+        "size_exact": 524288,
+        "address": "0x00000000"
+      },
+      {
+        "name": "BIOS scph5502",
+        "id": "0x2a",
+        "required": false,
+        "parameters": "0x008",
+        "deferload": false,
+        "filename": "scph5502.bin",
+        "extensions": [
+          "bin"
+        ],
+        "size_exact": 524288,
+        "address": "0x00000000"
+      },
+      {
+        "name": "BIOS scph7002",
+        "id": "0x2b",
+        "required": false,
+        "parameters": "0x008",
+        "deferload": false,
+        "filename": "scph7002.bin",
+        "extensions": [
+          "bin"
+        ],
+        "size_exact": 524288,
+        "address": "0x00000000"
+      },
+      {
+        "name": "BIOS scph1002",
+        "id": "0x2c",
+        "required": false,
+        "parameters": "0x008",
+        "deferload": false,
+        "filename": "scph1002.bin",
+        "extensions": [
+          "bin"
+        ],
+        "size_exact": 524288,
+        "address": "0x00000000"
+      },
+      {
+        "name": "BIOS scph7502",
+        "id": "0x2d",
+        "required": false,
+        "parameters": "0x008",
+        "deferload": false,
+        "filename": "scph7502.bin",
+        "extensions": [
+          "bin"
+        ],
+        "size_exact": 524288,
+        "address": "0x00000000"
+      },
+      {
+        "name": "BIOS scph9002",
+        "id": "0x2e",
+        "required": false,
+        "parameters": "0x008",
+        "deferload": false,
+        "filename": "scph9002.bin",
+        "extensions": [
+          "bin"
+        ],
+        "size_exact": 524288,
+        "address": "0x00000000"
+      },
+      {
+        "name": "BIOS scph102",
+        "id": "0x2f",
+        "required": false,
+        "parameters": "0x008",
+        "deferload": false,
+        "filename": "scph102.bin",
+        "extensions": [
+          "bin"
+        ],
+        "size_exact": 524288,
+        "address": "0x00000000"
+      }
+    ]
+  }
+}

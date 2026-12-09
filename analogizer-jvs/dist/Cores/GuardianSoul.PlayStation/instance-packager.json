@@ -1,0 +1,23 @@
+{
+  "output": "Assets/playstation/GuardianSoul.PlayStation",
+  "platform_id": "playstation",
+  "slot_limit": {
+    "count": 2,
+    "message": "A disc needs one .cue (and at most one .sbi)."
+  },
+  "data_slots": [
+    {
+      "id": 100,
+      "filename": "*.cue",
+      "sort": "single",
+      "required": true,
+      "as_filename": true
+    },
+    {
+      "id": 99,
+      "filename": "*.sbi",
+      "sort": "single",
+      "required": false
+    }
+  ]
+}

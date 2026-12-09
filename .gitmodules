@@ -16,4 +16,4 @@
 [submodule "analogizer-jvs/jvs"]
 	path = analogizer-jvs/jvs
 	url = https://github.com/sduponch/jvs.git
-	branch = bus_state
+	branch = soft_host

@@ -21,3 +21,4 @@ local-assets/
 *.sof
 /.agents/
 tests/pocket_sync_host/target/
+analogizer-jvs/out/

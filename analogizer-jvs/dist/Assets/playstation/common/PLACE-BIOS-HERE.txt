@@ -1,0 +1,2 @@
+Place your own PlayStation BIOS dump here as scph5501.bin (US console, 524288 bytes).
+No BIOS or game is included.

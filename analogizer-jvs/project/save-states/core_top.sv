@@ -424,16 +424,19 @@ module core_top (
     // --analogizer: settings, SNAC and video out on the cartridge port
     // (rtl/pocket/psx_analogizer_top.sv; Core Settings 0x50000078 / 0x5000007C)
     wire snac_port1, snac_port2, snac_cards;
+    wire jvs_on; wire [15:0] jvs_p1_keys, jvs_p2_keys;   // jvs-snac (clk1x)
     wire xo_we, xo_wb, xo_rb; wire [9:0] xo_wx, xo_wlen; wire [3:0] xo_ce_line;   // az-scan-shared (apf_video)
     wire irq10Snac, actionNextSnac, receiveValidSnac, ackSnac;
     wire [7:0] receiveBufferSnac;
-    psx_analogizer_top analogizer_top (.clk_74a(clk_74a),.bridge_wr(bridge_wr),.bridge_addr(bridge_addr),.bridge_wr_data(bridge_wr_data),
+    psx_analogizer_top #(.YC(0), .RGBHV_ONLY(1)) analogizer_top (   // jvs-snac: RGBHV 31 kHz only (room for the JVS)
+       .clk_74a(clk_74a),.bridge_wr(bridge_wr),.bridge_addr(bridge_addr),.bridge_wr_data(bridge_wr_data),
         .clk1x(clk1x),.clkvid(video_rgb_clock),.clkvid_90(video_rgb_clock_90),
         .ce(video_ce),.xo_we(xo_we),.xo_wb(xo_wb),.xo_rb(xo_rb),.xo_wx(xo_wx),.xo_wlen(xo_wlen),.xo_ce_line(xo_ce_line),.r(video_r),.g(video_g),.b(video_b),.hs(hsync),.vs(vsync),.hblank(hblank),.vblank(psx_vblank),
         .snac_port1(snac_port1),.snac_port2(snac_port2),.selectedPort1Snac(selectedPort1Snac),.selectedPort2Snac(selectedPort2Snac),
         .transmitValueSnac(transmitValueSnac),.clk9Snac(clk9Snac),.beginTransferSnac(beginTransferSnac),
         .irq10Snac(irq10Snac),.actionNextSnac(actionNextSnac),.receiveValidSnac(receiveValidSnac),.ackSnac(ackSnac),
         .receiveBufferSnac(receiveBufferSnac),.snac_cards(snac_cards),.link_csync_n(az_link_csync_n),
+        .jvs_on(jvs_on),.jvs_p1_keys(jvs_p1_keys),.jvs_p2_keys(jvs_p2_keys),
         .cart_tran_bank2(cart_tran_bank2),.cart_tran_bank2_dir(cart_tran_bank2_dir),.cart_tran_bank3(cart_tran_bank3),
         .cart_tran_bank3_dir(cart_tran_bank3_dir),.cart_tran_bank1(cart_tran_bank1),.cart_tran_bank1_dir(cart_tran_bank1_dir),
         .cart_tran_bank0(cart_tran_bank0),.cart_tran_bank0_dir(cart_tran_bank0_dir),.cart_tran_pin30(cart_tran_pin30),
@@ -461,10 +464,10 @@ module core_top (
     wire [15:0] pad2_buttons; wire pad2_present; wire [31:0] pad2_sticks;
     psx_pocket_analog pad2_analog (.clk1x(clk1x),.reset_n(cpu_locked),.clk_74a(clk_74a),.dualshock_setting(cont2_key[31:28]!=4'h0),
         .apf_type(cont2_key[31:28]),.apf_joy(cont2_joy),.config_in(13'h0),.dualshock(pad2_present),.sticks(pad2_sticks),.config_out());
-    psx_pocket_pad pad2_input (.clk1x(clk1x),.reset_n(cpu_locked),.apf_keys(cont2_key[15:0]),.combo_enable(6'b0),.dpad_combo_enable(1'b0),
+    psx_pocket_pad pad2_input (.clk1x(clk1x),.reset_n(cpu_locked),.apf_keys(cont2_key[15:0] | jvs_p2_keys),.combo_enable(6'b0),.dpad_combo_enable(1'b0),
         .buttons(pad2_buttons),.combos(),.dpad_combos(),.docked());
     psx_pocket_pad pad_input (.clk1x(clk1x),.reset_n(cpu_locked),
-        .apf_keys(cont1_key[15:0]),.combo_enable(pad_combo_enable),.dpad_combo_enable(pad_dpad_combo_enable),
+        .apf_keys(cont1_key[15:0] | jvs_p1_keys),.combo_enable(pad_combo_enable),.dpad_combo_enable(pad_dpad_combo_enable),
         .buttons(pocket_pad_buttons),.combos(pad_combos),.dpad_combos(pad_dpad_combos),.docked(pad_combo_docked));
     wire [31:0] cmd_bridge_rd_data;
     wire dataslot_allcomplete;
@@ -1152,7 +1155,7 @@ module core_top (
 .joypad1_KeyL3(joypad1_KeyL3),
 .pad_dualshock(pad_dualshock),
 .pad2_buttons(pad2_buttons),
-.pad2_present(pad2_present),
+.pad2_present(pad2_present | jvs_on),   // jvs-snac: player 2 of the cabinet
 .pad2_sticks(pad2_sticks),
 .pad_sticks(pad_sticks_mapped),
 .joypad1_rumble(joypad1_rumble),
@@ -1419,7 +1422,8 @@ endmodule
 `default_nettype none
 module psx_analogizer_top #(
     parameter YC = 1,
-    parameter YC_DSP = 1
+    parameter YC_DSP = 1,
+    parameter RGBHV_ONLY = 0      // jvs-snac: any video setting but Off is RGBHV 31 kHz (the other modes are not built)
 ) (
     input  wire        clk_74a,
     input  wire        bridge_wr,
@@ -1444,6 +1448,9 @@ module psx_analogizer_top #(
     output wire [7:0]  receiveBufferSnac,
     output wire        snac_cards,        // az-snac-full: SNAC setting bit 2, real cards (clk1x)
     output wire        link_csync_n,      // az-snac-full: GunCon csync for the link port (clk1x)
+    // jvs-snac: "Analogizer SNAC" = JVS (value 4), the cabinet's players in the Pocket key layout (clk1x)
+    output wire        jvs_on,
+    output wire [15:0] jvs_p1_keys, jvs_p2_keys,
     // cartridge port
     inout  wire [7:0]  cart_tran_bank2,
     output wire        cart_tran_bank2_dir,
@@ -1467,18 +1474,24 @@ module psx_analogizer_top #(
         if (bridge_wr && bridge_addr == 32'h5000007C) az_snac_set <= bridge_wr_data[2:0] | bridge_wr_data[10:8] | bridge_wr_data[18:16] | bridge_wr_data[26:24];
         if (bridge_wr && bridge_addr == 32'h5000008C) az_mc_set <= |bridge_wr_data;
     end
-    (* async_reg = "true" *) reg [4:0] az_vs_0 = 0, az_vs_1 = 0;   // video clock: {snac, video}
-    always @(posedge clkvid) begin az_vs_0 <= {az_snac_set[1:0] | {2{az_mc_set}}, az_video_set}; az_vs_1 <= az_vs_0; end   // az-snac-cardonly: MemCards uses the SNAC pins
-    (* async_reg = "true" *) reg [2:0] az_cs_0 = 0, az_cs_1 = 0;   // clk1x: SNAC ports, cards
-    always @(posedge clk1x) begin az_cs_0 <= {az_mc_set, az_snac_set[1:0]}; az_cs_1 <= az_cs_0; end   // az-snac-cardonly: {MemCards, ports}
+    wire az_jvs_set = az_snac_set == 3'd4;   // jvs-snac: JVS takes the SNAC pins, PSX SNAC and MemCards off
+    wire [1:0] az_psx_snac = az_jvs_set ? 2'd0 : az_snac_set[1:0];
+    wire az_psx_mc = az_mc_set && !az_jvs_set;
+    (* async_reg = "true" *) reg [5:0] az_vs_0 = 0, az_vs_1 = 0;   // video clock: {jvs, snac, video}
+    always @(posedge clkvid) begin az_vs_0 <= {az_jvs_set, az_psx_snac | {2{az_psx_mc}}, az_video_set}; az_vs_1 <= az_vs_0; end   // az-snac-cardonly: MemCards uses the SNAC pins
+    (* async_reg = "true" *) reg [3:0] az_cs_0 = 0, az_cs_1 = 0;   // clk1x: JVS, SNAC ports, cards
+    always @(posedge clk1x) begin az_cs_0 <= {az_jvs_set, az_psx_mc, az_psx_snac}; az_cs_1 <= az_cs_0; end   // az-snac-cardonly: {JVS, MemCards, ports}
     wire az_snac_on = az_vs_1[4:3] != 2'd0;
-    wire az_on = az_vs_1[2:0] != 3'd0 || az_snac_on;
+    wire az_jvs_v = az_vs_1[5];
+    wire az_on = az_vs_1[2:0] != 3'd0 || az_snac_on || az_jvs_v;
     wire [2:0] az_mode = az_vs_1[2:0] == 3'd0 ? 3'd0 : az_vs_1[2:0] - 3'd1;
     assign snac_port1 = az_cs_1[0], snac_port2 = az_cs_1[1];
     assign snac_cards = az_cs_1[2];   // az-snac-cardonly: MemCards
+    assign jvs_on = az_cs_1[3];
 
     wire [6:0] snac_out;
     wire snac_dat, snac_ack, snac_irq;
+    wire jvs_tx, jvs_dir;   // jvs-snac
     psx_snac #(.CARDS(1)) snac (.clk_1x(clk1x), .snacPort1(snac_port1 || snac_cards), .snacPort2(snac_port2 || snac_cards),
         .ack_in(snac_ack), .dat_in(snac_dat), .irq_in(snac_irq), .hs(hs), .vs(vs), .user_out(snac_out),
         .selectedPort1Snac(selectedPort1Snac), .selectedPort2Snac(selectedPort2Snac), .transmitValueSnac(transmitValueSnac),
@@ -1491,18 +1504,23 @@ module psx_analogizer_top #(
         .ext_wx(xo_wx), .ext_wlen(xo_wlen), .ext_ce_line(xo_ce_line), .r(r), .g(g), .b(b), .hs(hs), .vs(vs), .hblank(hblank),
         .vblank(vblank), .ro(sd_r), .go(sd_g), .bo(sd_b), .hs_o(sd_hs), .vs_o(sd_vs), .hblank_o(sd_hblank),
         .vblank_o(sd_vblank));
-    wire az31 = az_mode >= 3'd5;
-    psx_analogizer #(.YC(YC), .YC_DSP(YC_DSP)) analogizer (.clk(clkvid), .clk_dac(clkvid_90), .enable(az_on), .mode(az_mode),
+    wire [2:0] az_mode_u = RGBHV_ONLY != 0 ? 3'd5 : az_mode;   // jvs-snac
+    wire az31 = az_mode_u >= 3'd5;
+    psx_analogizer #(.YC(YC), .YC_DSP(YC_DSP)) analogizer (.clk(clkvid), .clk_dac(clkvid_90), .enable(az_on), .mode(az_mode_u),
         .r(az31 ? sd_r : r), .g(az31 ? sd_g : g), .b(az31 ? sd_b : b), .hs(az31 ? sd_hs : hs), .vs(az31 ? sd_vs : vs),
         .hblank(az31 ? sd_hblank : hblank), .vblank(az31 ? sd_vblank : vblank),
         .snac_enable(az_snac_on), .att1_n(snac_out[1]), .att2_n(snac_out[0]), .snac_cmd(snac_out[2]), .snac_clk(snac_out[5]),
         .snac_dat(snac_dat), .snac_ack(snac_ack), .snac_irq(snac_irq),
+        .jvs_enable(az_jvs_v), .jvs_tx(jvs_tx), .jvs_dir(jvs_dir),
         .cart_tran_bank2(cart_tran_bank2), .cart_tran_bank2_dir(cart_tran_bank2_dir), .cart_tran_bank3(cart_tran_bank3),
         .cart_tran_bank3_dir(cart_tran_bank3_dir), .cart_tran_bank1(cart_tran_bank1), .cart_tran_bank1_dir(cart_tran_bank1_dir),
         .cart_tran_bank0(cart_tran_bank0), .cart_tran_bank0_dir(cart_tran_bank0_dir), .cart_tran_pin30(cart_tran_pin30),
         .cart_tran_pin30_dir(cart_tran_pin30_dir), .cart_pin30_pwroff_reset(cart_pin30_pwroff_reset),
         .cart_tran_pin31(cart_tran_pin31), .cart_tran_pin31_dir(cart_tran_pin31_dir));
     assign link_csync_n = snac_out[6];   // 1 unless a SNAC GunCon is in sync
+    // jvs-snac: RX on the PSX DAT pin (bank0[7]), SENSE on IRQ10 (bank0[5])
+    psx_jvs #(.MASTER_CLK_FREQ(33_868_800)) jvs (.clk(clk1x), .jvs_on(jvs_on), .rx(snac_dat), .sense(snac_irq),
+        .tx(jvs_tx), .dir(jvs_dir), .p1_keys(jvs_p1_keys), .p2_keys(jvs_p2_keys));
 endmodule
 `default_nettype wire
 
@@ -1549,6 +1567,9 @@ module psx_analogizer #(
     input  wire        snac_enable,
     input  wire        att1_n, att2_n, snac_cmd, snac_clk,
     output wire        snac_dat, snac_ack, snac_irq,
+    // jvs-snac: JVS SNAC adapter, configuration A pins (TX bank1[6], DIR bank1[7])
+    input  wire        jvs_enable,
+    input  wire        jvs_tx, jvs_dir,
     // cartridge port
     inout  wire [7:0]  cart_tran_bank2,
     output wire        cart_tran_bank2_dir,
@@ -1671,7 +1692,7 @@ module psx_analogizer #(
     assign cart_tran_bank3_dir = enable;
     assign cart_tran_bank2 = enable ? {bo[0], blank_no, go} : 8'hzz;
     assign cart_tran_bank2_dir = enable;
-    wire [1:0] att = snac_enable ? {att2_n, att1_n} : 2'b11;
+    wire [1:0] att = jvs_enable ? {jvs_dir, jvs_tx} : snac_enable ? {att2_n, att1_n} : 2'b11;
     assign cart_tran_bank1 = enable ? {att, clk_dac, bo[5:1]} : 8'hzz;
     assign cart_tran_bank1_dir = enable;
     assign cart_tran_bank0 = enable ? 4'hz : 4'hf;          // SNAC inputs while enabled
@@ -2069,39 +2090,19 @@ end
 endmodule
 `default_nettype wire
 
-// ---- az-scan31: rtl/pocket/psx_scandoubler.sv (sha256 ecf7bed0201a645007a71545683c6e087c056c9f20dc3d076e17281acd5686e3) ----
+// ---- jvs-snac: psx_scandoubler, the Saturn core's line doubler (pocket_saturn_core glue/sat_avideo.sv) ----
 // SPDX-License-Identifier: MIT
-// Copyright (c) 2026 PSX Pocket contributors
 //
-// 31 kHz line doubler for the Analogizer's VGA output. Written for this core
-// from a general specification only (no GPL scan doubler was consulted): a
-// two-line block-RAM buffer; each source line is written at the GPU's pixel
-// rate while the previous line is sent twice, each copy in half a line period
-// with every timing (sync width, active start, pixel length) halved.
-//
-// Source: the GPU video outputs on clk (clkvid), one pixel per ce. A source
-// line starts at the rising edge of hs. During line N:
-//   - the pixels of line N with ce && !hblank are written to bank wb at
-//     x = 0, 1, ... (at most XMAX; later pixels are dropped), 6 bits a colour
-//     (the Analogizer's DAC resolution);
-//   - line N-1 is sent twice (copies 0 and 1). In copy c, time u counts from
-//     c * len/2 (len = line N-1's length in clocks): hs_o for u < hs_len/2,
-//     pixels from u = act/2 on, each p/2 clocks long (p = line N-1's ce
-//     spacing; odd p alternates (p-1)/2 and (p+1)/2), as many as were
-//     written. vs_o and vblank_o are line N-1's vs and vblank at its start.
-// So a 15.7 kHz line of 3,413 clocks becomes two 31.5 kHz lines of 1,706
-// and 1,707 clocks, 262/263 lines become 524/526, and the picture keeps the
-// GPU's own position and width. Outputs are registers; rgb is 0 outside the
-// pixels and in vblank.
+// 31 kHz line doubler for the Analogizer's VGA output, smaller than az-scan31's (room for the JVS): a two-line
+// buffer of every pixel of the line (ce), 6 bits a colour and the blanking; while a line is written into one half,
+// the line before is read out of the other twice, at twice the pixel rate (a pixel at each ce and half way between
+// two). An input line starts at hs's rise; an output line starts there and again after the input line's pixel count;
+// its hs lasts the input's hs pixel count (half the time); vs and vblank are the input's, taken at the line starts.
+// The ext_* ports (az-scan-shared) are not used.
 `default_nettype none
 module psx_scandoubler #(
-    parameter integer XMAX = 768,         // pixels kept per line (both banks: 2 * XMAX words)
-    // SHARED: take the line buffer's write position and the shown line's width, bank and pixel period from
-    // psx_apf_video_wide (its own counters for the Pocket's two-line buffer) instead of counting them here:
-    // a pixel is written on ext_we (active && ce) at x = ext_wx of bank ext_wb; at the end of each active line
-    // it latches ext_wlen (pixels), ext_rb (bank) and ext_ce_line (ce period), which this module takes at the
-    // next hs rise.
-    parameter integer SHARED = 0
+    parameter integer XMAX = 1024,        // (unused: every pixel of a line is kept, 1024 at most)
+    parameter integer SHARED = 0          // (unused)
 ) (
     input  wire       clk,
     input  wire       ce,
@@ -2113,87 +2114,44 @@ module psx_scandoubler #(
     output reg  [7:0] ro = 0, go = 0, bo = 0,
     output reg        hs_o = 0, vs_o = 0, hblank_o = 1, vblank_o = 1
 );
-    // Line buffer: the two banks interleaved, word {x, bank} (no address adder; x < XMAX)
-    (* ramstyle = "M10K, no_rw_check" *) reg [17:0] mem [0:2*XMAX-1];
-    reg [17:0] q = 0;
-
-    // ---- source side ----
-    reg hs_d = 0;
-    wire line_start = hs && !hs_d;
-    reg [11:0] t = 0;                  // clocks since this line's hs rise
-    reg [3:0]  since_ce = 0;           // clocks since the previous ce (saturates at 15)
-    reg        wb = 0;                 // bank written this line
-    reg [9:0]  wx = 0;                 // pixels written this line
-    reg [10:0] s_hs = 0, s_act = 0;    // half this line's hs length and half its first pixel time
-    reg [3:0]  s_p = 4'd8;             // this line's ce spacing
-    reg        s_started = 0;          // a pixel was written this line
-    reg        s_vs = 0, s_vb = 1;     // vs, vblank at this line's start
-    wire       wb_u = SHARED != 0 ? ext_wb : wb;
-    wire [9:0] wx_u = SHARED != 0 ? ext_wx : wx;
-    wire [10:0] waddr = {wx_u, wb_u};
-    wire       we_any = SHARED != 0 ? ext_we : ce && !hblank;
-    wire       we = we_any && wx_u < 10'(XMAX);
+    // ---- in: the pixel, the line's counts
+    reg  [3:0] dcnt = 4'd0, ddiv = 4'd8;  // clocks since ce; clocks between two
+    reg  [9:0] hin = 10'd0, len = 10'd0, hsw = 10'd0, hsc = 10'd0;
+    reg        hs_d = 1'b0, wbank = 1'b0, vs_l = 1'b0, vb_l = 1'b1, line_go = 1'b0;
+    wire       blank_n = !(hblank || vblank);
     always @(posedge clk) begin
-        hs_d <= hs;
-        if (we) mem[waddr] <= {r[7:2], g[7:2], b[7:2]};
-    end
-
-    // ---- the line being shown (line N-1) ----
-    reg [10:0] l_half = 11'd1706, l_hs = 0, l_act = 0;   // halves of line N-1's length, hs, first pixel
-    reg [3:0]  l_p = 4'd8;
-    reg [9:0]  l_n = 0;
-    reg        l_vs = 0, l_vb = 1, rb = 0;
-
-    always @(posedge clk) begin
-        if (line_start) begin
-            l_half <= t[11:1]; l_hs <= s_hs; l_act <= s_act;
-            l_p <= SHARED != 0 ? ext_ce_line : s_p; l_n <= SHARED != 0 ? ext_wlen : wx;
-            l_vs <= s_vs; l_vb <= s_vb; rb <= SHARED != 0 ? ext_rb : wb;
-            wb <= !wb; wx <= 0; t <= 12'd1; s_started <= 0;
-            s_vs <= vs; s_vb <= vblank; s_hs <= 11'd0;
-        end else begin
-            if (t != 12'hfff) t <= t + 1'b1;
-            if (!hs && hs_d) s_hs <= t[11:1];
-            if (we_any && !s_started) begin s_act <= t[11:1]; s_started <= 1; end
-            if (SHARED == 0 && we) begin
-                wx <= wx + 1'b1;
-                if (s_started && wx == 10'd1) s_p <= since_ce;
+        line_go <= 1'b0;
+        dcnt <= ce ? 4'd0 : (dcnt == 4'hF ? dcnt : dcnt + 4'd1);
+        if (ce) begin
+            ddiv <= dcnt + 4'd1;
+            hs_d <= hs;
+            hin <= (hin == 10'h3FF) ? hin : hin + 10'd1;
+            if (hs) hsc <= (hsc == 10'h3FF) ? hsc : hsc + 10'd1;
+            if (hs && !hs_d) begin
+                hin <= 10'd0; len <= hin + 10'd1; hsw <= hsc; hsc <= 10'd1;   // (len: the line's pixels, rise to rise)
+                wbank <= ~wbank; vs_l <= vs; vb_l <= vblank; line_go <= 1'b1;
             end
         end
-        if (ce) since_ce <= 4'd1; else if (since_ce != 4'hf) since_ce <= since_ce + 1'b1;
     end
+    (* ramstyle = "M10K, no_rw_check" *) reg [18:0] lbuf [0:2047];
+    always @(posedge clk) if (ce) lbuf[{wbank, hin}] <= {blank_n, r[7:2], g[7:2], b[7:2]};
 
-    // ---- output: two copies of line N-1 ----
-    reg [10:0] u = 0;                  // time within the copy
-    reg        copy = 0;
-    reg [9:0]  x = 0;                  // pixel being sent
-    reg [4:0]  acc = 0;                // pixel length in half clocks: +2 a clock, a pixel per l_p
-    reg        px = 0;                 // inside this copy's pixels
-    wire [10:0] raddr = {x, rb};
-    always @(posedge clk) q <= mem[raddr];
-    reg hs_a = 0, de_a = 0;            // aligned with q (one clock after the address)
+    // ---- out: twice the pixel rate, each line twice
+    wire       oce = ce || dcnt == {1'b0, ddiv[3:1]} - 4'd1;
+    reg  [9:0] hout = 10'd0;
     always @(posedge clk) begin
-        if (line_start) begin
-            u <= 0; copy <= 0; x <= 0; acc <= 0; px <= 0;
-        end else if (!copy && u + 1'b1 == l_half) begin
-            u <= 0; copy <= 1; x <= 0; acc <= 0; px <= 0;
-        end else begin
-            u <= u + 1'b1;
-            if (!px && x == 0 && u == l_act && l_n != 0) px <= 1;
-            else if (px) begin
-                if (5'(acc + 5'd2) >= {1'b0, l_p}) begin
-                    acc <= 5'(acc + 5'd2 - {1'b0, l_p});
-                    if (x + 1'b1 == l_n) px <= 0;
-                    x <= x + 1'b1;
-                end else acc <= acc + 5'd2;
-            end
-        end
-        hs_a <= u < l_hs;
-        de_a <= px && !l_vb;
-        hs_o <= hs_a; vs_o <= l_vs; vblank_o <= l_vb; hblank_o <= !de_a;
-        ro <= de_a ? {q[17:12], q[17:16]} : 8'd0;
-        go <= de_a ? {q[11:6], q[11:10]} : 8'd0;
-        bo <= de_a ? {q[5:0], q[5:4]} : 8'd0;
+        if (line_go) hout <= 10'd0;
+        else if (oce) hout <= (hout + 10'd1 >= len) ? 10'd0 : hout + 10'd1;
+    end
+    reg [18:0] q = 19'd0;
+    always @(posedge clk) q <= lbuf[{~wbank, hout}];
+    reg        hs_a = 1'b0;
+    always @(posedge clk) begin
+        hs_a <= hout < hsw;
+        hs_o <= hs_a; vs_o <= vs_l; vblank_o <= vb_l; hblank_o <= !q[18];
+        ro <= q[18] ? {q[17:12], q[17:16]} : 8'd0;
+        go <= q[18] ? {q[11:6], q[11:10]} : 8'd0;
+        bo <= q[18] ? {q[5:0], q[5:4]} : 8'd0;
     end
 endmodule
 `default_nettype wire

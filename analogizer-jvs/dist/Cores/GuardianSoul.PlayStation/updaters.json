@@ -1,0 +1,9 @@
+{
+  "plugins": [
+    "https://github.com/GuardianSoul/openfpga-PlayStation-plugin"
+  ],
+  "declare_ai": [
+    "Claude",
+    "Codex"
+  ]
+}

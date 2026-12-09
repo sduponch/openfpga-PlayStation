@@ -1,0 +1,12 @@
+{
+  "instance": {
+    "magic": "APF_VER_1",
+    "data_path": "",
+    "data_slots": [
+      {
+        "id": 100,
+        "filename": "Put each game in its own folder in common, then generate game files with the PlayStation game files plugin.cue"
+      }
+    ]
+  }
+}

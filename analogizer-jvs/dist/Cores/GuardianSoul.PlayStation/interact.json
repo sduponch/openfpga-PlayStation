@@ -1,0 +1,420 @@
+{
+  "interact": {
+    "magic": "APF_VER_1",
+    "variables": [
+      {
+        "name": "Restart Game",
+        "id": 44,
+        "type": "action",
+        "enabled": true,
+        "address": "0x50000088",
+        "value": 1
+      },
+      {
+        "name": "Swap Discs",
+        "id": 21,
+        "type": "list",
+        "enabled": true,
+        "persist": true,
+        "writeonly": true,
+        "address": "0x50000044",
+        "defaultval": 0,
+        "options": [
+          {
+            "value": 0,
+            "name": "Disc 1"
+          },
+          {
+            "value": 1,
+            "name": "Disc 2"
+          },
+          {
+            "value": 2,
+            "name": "Disc 3"
+          },
+          {
+            "value": 3,
+            "name": "Disc 4"
+          },
+          {
+            "value": 4,
+            "name": "Disc 5"
+          }
+        ]
+      },
+      {
+        "name": "Boot Mode",
+        "id": 45,
+        "type": "list",
+        "enabled": true,
+        "persist": true,
+        "writeonly": true,
+        "address": "0x50000004",
+        "defaultval": 1,
+        "options": [
+          {
+            "value": 2,
+            "name": "Normal"
+          },
+          {
+            "value": 0,
+            "name": "Fast"
+          },
+          {
+            "value": 1,
+            "name": "Skip Logo"
+          }
+        ]
+      },
+      {
+        "name": "Controller Mode",
+        "id": 28,
+        "type": "list",
+        "enabled": true,
+        "persist": true,
+        "writeonly": true,
+        "address": "0x50000040",
+        "defaultval": 0,
+        "options": [
+          {
+            "value": 0,
+            "name": "Digital"
+          },
+          {
+            "value": 1,
+            "name": "Analog"
+          }
+        ]
+      },
+      {
+        "name": "Turbo Mode",
+        "id": 42,
+        "type": "check",
+        "enabled": true,
+        "persist": true,
+        "writeonly": true,
+        "address": "0x50000080",
+        "defaultval": 0,
+        "value": 1,
+        "value_off": 0
+      },
+      {
+        "name": "Picture Mode",
+        "id": 53,
+        "type": "list",
+        "enabled": true,
+        "persist": true,
+        "writeonly": true,
+        "address": "0x50000048",
+        "defaultval": 1,
+        "options": [
+          {
+            "value": 0,
+            "name": "Original"
+          },
+          {
+            "value": 2,
+            "name": "Hide Overscan"
+          },
+          {
+            "value": 3,
+            "name": "Fill Screen"
+          }
+        ]
+      },
+      {
+        "name": "Deinterlacing Method",
+        "id": 43,
+        "type": "list",
+        "enabled": true,
+        "persist": true,
+        "writeonly": true,
+        "address": "0x50000084",
+        "defaultval": 0,
+        "options": [
+          {
+            "value": 0,
+            "name": "Bob"
+          },
+          {
+            "value": 1,
+            "name": "Weave"
+          }
+        ]
+      },
+      {
+        "name": "Analogizer: Video",
+        "id": 40,
+        "type": "list",
+        "enabled": true,
+        "persist": true,
+        "writeonly": true,
+        "address": "0x50000078",
+        "defaultval": 0,
+        "options": [
+          {
+            "value": 0,
+            "name": "Off"
+          },
+          {
+            "value": 6,
+            "name": "RGBHV 31kHz"
+          }
+        ]
+      },
+      {
+        "name": "Analogizer: Controllers",
+        "id": 50,
+        "type": "list",
+        "enabled": true,
+        "persist": true,
+        "writeonly": true,
+        "address": "0x5000007C",
+        "defaultval": 0,
+        "options": [
+          {
+            "value": 0,
+            "name": "Off"
+          },
+          {
+            "value": 1,
+            "name": "Port 1"
+          },
+          {
+            "value": 2,
+            "name": "Port 2"
+          },
+          {
+            "value": 3,
+            "name": "All Ports"
+          },
+          {
+            "value": 4,
+            "name": "JVS"
+          }
+        ]
+      },
+      {
+        "name": "Analogizer: Memory Card",
+        "id": 51,
+        "type": "check",
+        "enabled": true,
+        "persist": true,
+        "writeonly": true,
+        "address": "0x5000008C",
+        "defaultval": 0,
+        "value": 1,
+        "value_off": 0
+      },
+      {
+        "name": "Mapping: D-Pad",
+        "id": 47,
+        "type": "list",
+        "enabled": true,
+        "persist": true,
+        "writeonly": true,
+        "address": "0x5000001C",
+        "defaultval": 0,
+        "options": [
+          {
+            "value": 0,
+            "name": "D-Pad"
+          },
+          {
+            "value": 3,
+            "name": "Face Buttons"
+          },
+          {
+            "value": 1,
+            "name": "Left Analog Stick"
+          },
+          {
+            "value": 2,
+            "name": "Right Analog Stick"
+          }
+        ]
+      },
+      {
+        "name": "Mapping: A/B/X/Y",
+        "id": 48,
+        "type": "list",
+        "enabled": true,
+        "persist": true,
+        "writeonly": true,
+        "address": "0x50000024",
+        "defaultval": 0,
+        "options": [
+          {
+            "value": 0,
+            "name": "Face Buttons"
+          },
+          {
+            "value": 3,
+            "name": "D-Pad"
+          },
+          {
+            "value": 1,
+            "name": "Left Analog Stick"
+          },
+          {
+            "value": 2,
+            "name": "Right Analog Stick"
+          }
+        ]
+      },
+      {
+        "name": "Mapping: L/R",
+        "id": 46,
+        "type": "list",
+        "enabled": true,
+        "persist": true,
+        "writeonly": true,
+        "address": "0x5000000C",
+        "defaultval": 0,
+        "options": [
+          {
+            "value": 0,
+            "name": "L: L1 | R: R1"
+          },
+          {
+            "value": 4,
+            "name": "L: L1 | R: R2"
+          },
+          {
+            "value": 8,
+            "name": "L: L1 | R: R3"
+          },
+          {
+            "value": 1,
+            "name": "L: L2 | R: R1"
+          },
+          {
+            "value": 5,
+            "name": "L: L2 | R: R2"
+          },
+          {
+            "value": 9,
+            "name": "L: L2 | R: R3"
+          },
+          {
+            "value": 2,
+            "name": "L: L3 | R: R1"
+          },
+          {
+            "value": 6,
+            "name": "L: L3 | R: R2"
+          },
+          {
+            "value": 10,
+            "name": "L: L3 | R: R3"
+          }
+        ]
+      },
+      {
+        "name": "Select + L/R",
+        "id": 6,
+        "type": "list",
+        "enabled": true,
+        "persist": true,
+        "writeonly": true,
+        "address": "0x50000014",
+        "defaultval": 2,
+        "options": [
+          {
+            "value": 0,
+            "name": "None"
+          },
+          {
+            "value": 1,
+            "name": "L: L1 | R: R1"
+          },
+          {
+            "value": 2,
+            "name": "L: L2 | R: R2"
+          },
+          {
+            "value": 3,
+            "name": "L: L3 | R: R3"
+          }
+        ]
+      },
+      {
+        "name": "Select + D-Pad",
+        "id": 25,
+        "type": "list",
+        "enabled": true,
+        "persist": true,
+        "writeonly": true,
+        "address": "0x50000020",
+        "defaultval": 3,
+        "options": [
+          {
+            "value": 0,
+            "name": "None"
+          },
+          {
+            "value": 3,
+            "name": "D-Pad"
+          },
+          {
+            "value": 4,
+            "name": "Face Buttons"
+          },
+          {
+            "value": 1,
+            "name": "Left Analog Stick"
+          },
+          {
+            "value": 2,
+            "name": "Right Analog Stick"
+          }
+        ]
+      },
+      {
+        "name": "Select + A/B/X/Y",
+        "id": 26,
+        "type": "list",
+        "enabled": true,
+        "persist": true,
+        "writeonly": true,
+        "address": "0x50000018",
+        "defaultval": 7,
+        "options": [
+          {
+            "value": 0,
+            "name": "None"
+          },
+          {
+            "value": 6,
+            "name": "Face Buttons"
+          },
+          {
+            "value": 7,
+            "name": "D-Pad"
+          },
+          {
+            "value": 1,
+            "name": "Y: L1 | A: R1"
+          },
+          {
+            "value": 2,
+            "name": "Y: L2 | A: R2"
+          },
+          {
+            "value": 3,
+            "name": "Y: L3 | A: R3"
+          },
+          {
+            "value": 4,
+            "name": "Left Analog Stick"
+          },
+          {
+            "value": 5,
+            "name": "Right Analog Stick"
+          }
+        ]
+      }
+    ],
+    "messages": []
+  }
+}
